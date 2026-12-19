@@ -184,7 +184,7 @@ fun PdfReaderView(
                 autoScrollSpeed = settings.autoScrollSpeedPxPerSec,
                 autoTurnNextPageEvent = autoTurnNextPageEvent,
                 volumePageEvent = volumePageEvent,
-                renderPage = ::renderPdfPage,
+                renderPage = { idx, crop -> renderPdfPage(idx, crop) },
                 onPositionChanged = onPositionChanged,
                 onCenterTap = onCenterTap
             )
@@ -197,7 +197,7 @@ fun PdfReaderView(
                 colorFilter = pdfColorFilter,
                 autoTurnNextPageEvent = autoTurnNextPageEvent,
                 volumePageEvent = volumePageEvent,
-                renderPage = ::renderPdfPage,
+                renderPage = { idx, crop -> renderPdfPage(idx, crop) },
                 onPageChanged = { pageIdx -> onPositionChanged(pageIdx, 0) },
                 onCenterTap = onCenterTap
             )
