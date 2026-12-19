@@ -12,6 +12,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.moread.app.core.model.AutoTurnMode
 import com.moread.app.core.model.BookshelfSort
 import com.moread.app.core.model.ComicDirection
+import com.moread.app.core.model.PdfOrientation
+import com.moread.app.core.model.PdfViewMode
 import com.moread.app.core.model.ReaderFontFamily
 import com.moread.app.core.model.ReaderSettings
 import com.moread.app.core.model.ReaderThemePreset
@@ -35,6 +37,10 @@ class ReaderPreferencesRepository(private val context: Context) {
         val CUSTOM_FONT_PATH = stringPreferencesKey("custom_font_path")
         val READING_MODE = stringPreferencesKey("reading_mode")
         val COMIC_DIRECTION = stringPreferencesKey("comic_direction")
+        val PDF_VIEW_MODE = stringPreferencesKey("pdf_view_mode")
+        val PDF_AUTO_CROP = booleanPreferencesKey("pdf_auto_crop")
+        val PDF_MATCH_THEME_BG = booleanPreferencesKey("pdf_match_theme_bg")
+        val PDF_ORIENTATION = stringPreferencesKey("pdf_orientation")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val VOLUME_KEY_PAGE_TURN = booleanPreferencesKey("volume_key_page_turn")
         val USE_SYSTEM_BRIGHTNESS = booleanPreferencesKey("use_system_brightness")
@@ -64,6 +70,10 @@ class ReaderPreferencesRepository(private val context: Context) {
             customFontPath = prefs[Keys.CUSTOM_FONT_PATH]?.takeIf { it.isNotBlank() },
             readingMode = enumOrDefault(prefs[Keys.READING_MODE], ReadingMode.PAGED),
             comicDirection = enumOrDefault(prefs[Keys.COMIC_DIRECTION], ComicDirection.LEFT_TO_RIGHT),
+            pdfViewMode = enumOrDefault(prefs[Keys.PDF_VIEW_MODE], PdfViewMode.CONTINUOUS_SCROLL),
+            pdfAutoCrop = prefs[Keys.PDF_AUTO_CROP] ?: true,
+            pdfMatchThemeBg = prefs[Keys.PDF_MATCH_THEME_BG] ?: true,
+            pdfOrientation = enumOrDefault(prefs[Keys.PDF_ORIENTATION], PdfOrientation.AUTO),
             keepScreenOn = prefs[Keys.KEEP_SCREEN_ON] ?: true,
             volumeKeyPageTurn = prefs[Keys.VOLUME_KEY_PAGE_TURN] ?: true,
             useSystemBrightness = prefs[Keys.USE_SYSTEM_BRIGHTNESS] ?: true,
@@ -124,6 +134,22 @@ class ReaderPreferencesRepository(private val context: Context) {
 
     suspend fun updateComicDirection(direction: ComicDirection) {
         context.readerDataStore.edit { it[Keys.COMIC_DIRECTION] = direction.name }
+    }
+
+    suspend fun updatePdfViewMode(mode: PdfViewMode) {
+        context.readerDataStore.edit { it[Keys.PDF_VIEW_MODE] = mode.name }
+    }
+
+    suspend fun updatePdfAutoCrop(enabled: Boolean) {
+        context.readerDataStore.edit { it[Keys.PDF_AUTO_CROP] = enabled }
+    }
+
+    suspend fun updatePdfMatchThemeBg(enabled: Boolean) {
+        context.readerDataStore.edit { it[Keys.PDF_MATCH_THEME_BG] = enabled }
+    }
+
+    suspend fun updatePdfOrientation(orientation: PdfOrientation) {
+        context.readerDataStore.edit { it[Keys.PDF_ORIENTATION] = orientation.name }
     }
 
     suspend fun updateKeepScreenOn(enabled: Boolean) {

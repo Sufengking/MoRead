@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moread.app.core.model.ComicDirection
+import com.moread.app.core.model.PdfOrientation
+import com.moread.app.core.model.PdfViewMode
 import com.moread.app.core.model.ReaderFontFamily
 import com.moread.app.core.model.ReaderSettings
 import com.moread.app.core.model.ReaderThemePreset
@@ -57,6 +59,10 @@ fun TypographySheet(
     onImportCustomFont: () -> Unit,
     onReadingModeChange: (ReadingMode) -> Unit,
     onComicDirectionChange: (ComicDirection) -> Unit,
+    onPdfViewModeChange: (PdfViewMode) -> Unit,
+    onPdfAutoCropChange: (Boolean) -> Unit,
+    onPdfMatchThemeBgChange: (Boolean) -> Unit,
+    onPdfOrientationChange: (PdfOrientation) -> Unit,
     onKeepScreenOnChange: (Boolean) -> Unit,
     onBrightnessChange: (Boolean, Float) -> Unit
 ) {
@@ -124,6 +130,63 @@ fun TypographySheet(
                                 text = preset.label,
                                 fontSize = 11.sp,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (renderKind == RenderKind.PDF) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("PDF 显示模式", fontWeight = FontWeight.Medium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PdfViewMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = settings.pdfViewMode == mode,
+                                onClick = { onPdfViewModeChange(mode) },
+                                label = { Text(mode.label) }
+                            )
+                        }
+                    }
+                    Text(
+                        text = "连续滚动模式保持原始横纵比例并铺满全屏，配合裁白边可显著放大教材/公式文字。",
+                        fontSize = 11.sp,
+                        color = Color.Gray
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("智能自动裁白边", fontWeight = FontWeight.Medium)
+                        Text("去除页面四周空白边距，保持横纵比例不变形", fontSize = 11.sp, color = Color.Gray)
+                    }
+                    Switch(checked = settings.pdfAutoCrop, onCheckedChange = onPdfAutoCropChange)
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("背景融合 / 夜间反色", fontWeight = FontWeight.Medium)
+                        Text("浅色主题融合纸色，深色主题自动柔和反色", fontSize = 11.sp, color = Color.Gray)
+                    }
+                    Switch(checked = settings.pdfMatchThemeBg, onCheckedChange = onPdfMatchThemeBgChange)
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("屏幕方向", fontWeight = FontWeight.Medium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PdfOrientation.entries.forEach { opt ->
+                            FilterChip(
+                                selected = settings.pdfOrientation == opt,
+                                onClick = { onPdfOrientationChange(opt) },
+                                label = { Text(opt.label) }
                             )
                         }
                     }

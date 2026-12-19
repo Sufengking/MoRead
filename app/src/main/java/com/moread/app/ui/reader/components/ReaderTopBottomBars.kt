@@ -100,6 +100,9 @@ fun ReaderBottomBar(
     progressPercent: Float,
     supportsTts: Boolean,
     colors: ReaderColors,
+    prevLabel: String = "上一章",
+    nextLabel: String = "下一章",
+    typographyLabel: String = "字体/主题",
     onPrevChapter: () -> Unit,
     onNextChapter: () -> Unit,
     onSeekPercent: (Float) -> Unit,
@@ -127,7 +130,7 @@ fun ReaderBottomBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onPrevChapter, enabled = chapterIndex > 0) {
-                    Text("上一章", fontSize = 12.sp, color = if (chapterIndex > 0) colors.text else colors.secondaryText.copy(alpha = 0.4f))
+                    Text(prevLabel, fontSize = 12.sp, color = if (chapterIndex > 0) colors.text else colors.secondaryText.copy(alpha = 0.4f))
                 }
                 Slider(
                     value = draggingValue,
@@ -141,7 +144,7 @@ fun ReaderBottomBar(
                     )
                 )
                 TextButton(onClick = onNextChapter, enabled = chapterIndex < totalUnits - 1) {
-                    Text("下一章", fontSize = 12.sp, color = if (chapterIndex < totalUnits - 1) colors.text else colors.secondaryText.copy(alpha = 0.4f))
+                    Text(nextLabel, fontSize = 12.sp, color = if (chapterIndex < totalUnits - 1) colors.text else colors.secondaryText.copy(alpha = 0.4f))
                 }
             }
             Row(
@@ -161,7 +164,7 @@ fun ReaderBottomBar(
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 ReaderActionItem(Icons.AutoMirrored.Rounded.FormatListBulleted, "目录/书签", colors, onOpenToc)
-                ReaderActionItem(Icons.Rounded.TextFields, "字体/主题", colors, onOpenTypography)
+                ReaderActionItem(Icons.Rounded.TextFields, typographyLabel, colors, onOpenTypography)
                 ReaderActionItem(Icons.Rounded.AutoMode, "自动翻页", colors, onToggleAutoTurn)
                 ReaderActionItem(
                     icon = Icons.Rounded.Headphones,

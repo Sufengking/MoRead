@@ -10,6 +10,8 @@ import com.moread.app.core.model.BookFormat
 import com.moread.app.core.model.BookmarkEntity
 import com.moread.app.core.model.ComicDirection
 import com.moread.app.core.model.ParsedBook
+import com.moread.app.core.model.PdfOrientation
+import com.moread.app.core.model.PdfViewMode
 import com.moread.app.core.model.ReaderFontFamily
 import com.moread.app.core.model.ReaderSettings
 import com.moread.app.core.model.ReaderThemePreset
@@ -396,6 +398,13 @@ class ReaderViewModel(
         viewModelScope.launch { preferences.updateReadingMode(mode) }
     }
     fun setComicDirection(direction: ComicDirection) = viewModelScope.launch { preferences.updateComicDirection(direction) }
+    fun setPdfViewMode(mode: PdfViewMode) {
+        flushProgressNow()
+        viewModelScope.launch { preferences.updatePdfViewMode(mode) }
+    }
+    fun setPdfAutoCrop(enabled: Boolean) = viewModelScope.launch { preferences.updatePdfAutoCrop(enabled) }
+    fun setPdfMatchThemeBg(enabled: Boolean) = viewModelScope.launch { preferences.updatePdfMatchThemeBg(enabled) }
+    fun setPdfOrientation(orientation: PdfOrientation) = viewModelScope.launch { preferences.updatePdfOrientation(orientation) }
     fun setKeepScreenOn(enabled: Boolean) = viewModelScope.launch { preferences.updateKeepScreenOn(enabled) }
     fun setBrightness(useSystem: Boolean, value: Float) = viewModelScope.launch {
         preferences.updateBrightness(useSystem, value)
@@ -427,8 +436,15 @@ class ReaderViewModel(
 
     fun startAutoTurn() {
         if (settings.value.autoTurnMode == AutoTurnMode.SMOOTH_SCROLL) {
-            if (settings.value.readingMode != ReadingMode.SCROLL) {
-                viewModelScope.launch { preferences.updateReadingMode(ReadingMode.SCROLL) }
+            val renderKind = _uiState.value.book?.bookFormat?.renderKind
+            viewModelScope.launch {
+                if (renderKind == com.moread.app.core.model.RenderKind.PDF) {
+                    if (settings.value.pdfViewMode != PdfViewMode.CONTINUOUS_SCROLL) {
+                        preferences.updatePdfViewMode(PdfViewMode.CONTINUOUS_SCROLL)
+                    }
+                } else if (settings.value.readingMode != ReadingMode.SCROLL) {
+                    preferences.updateReadingMode(ReadingMode.SCROLL)
+                }
             }
             _uiState.update { it.copy(isAutoTurnRunning = true, showAutoTurnBar = true) }
             autoTurnJob?.cancel()

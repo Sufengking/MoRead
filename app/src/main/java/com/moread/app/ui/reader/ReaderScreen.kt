@@ -1,6 +1,7 @@
 package com.moread.app.ui.reader
 
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -45,12 +46,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.moread.app.core.model.BookFormat
+import com.moread.app.core.model.PdfOrientation
 import com.moread.app.core.model.ReadingMode
 import com.moread.app.core.model.RenderKind
 import com.moread.app.ui.reader.components.AutoTurnControlBar
@@ -81,6 +85,7 @@ fun ReaderScreen(
     val ttsState by viewModel.ttsState.collectAsState()
     val colors = settings.themePreset.toColors()
     val context = LocalContext.current
+    val view = LocalView.current
     val activity = context as? Activity
     val lifecycleOwner = LocalLifecycleOwner.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -109,6 +114,34 @@ fun ReaderScreen(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             viewModel.onLifecyclePause()
+        }
+    }
+
+    // 状态栏与导航栏图标随阅读主题深浅自动切换（避免浅底白字看不清）
+    DisposableEffect(colors.isDark, view) {
+        val window = activity?.window
+        if (window != null) {
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !colors.isDark
+            controller.isAppearanceLightNavigationBars = !colors.isDark
+        }
+        onDispose { }
+    }
+
+    // PDF 屏幕方向锁定（支持一键切换横屏看图表公式，退出阅读页自动恢复）
+    val currentRenderKind = state.book?.bookFormat?.renderKind
+    DisposableEffect(currentRenderKind, settings.pdfOrientation) {
+        if (currentRenderKind == RenderKind.PDF && activity != null) {
+            activity.requestedOrientation = when (settings.pdfOrientation) {
+                PdfOrientation.PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                PdfOrientation.LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                PdfOrientation.AUTO -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+        }
+        onDispose {
+            if (currentRenderKind == RenderKind.PDF && activity != null) {
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
         }
     }
 
@@ -208,11 +241,15 @@ fun ReaderScreen(
                         filePath = book.filePath,
                         pageCount = parsed.pageCount,
                         currentPage = state.currentChapterIndex,
+                        currentScrollOffset = state.currentScrollOffset,
                         jumpRequestId = state.jumpRequestId,
-                        backgroundColor = colors.background,
+                        settings = settings,
+                        colors = colors,
+                        isAutoTurnRunning = state.isAutoTurnRunning,
+                        hidePageBadge = state.restoredBannerText != null || state.showMenu || state.showAutoTurnBar,
                         autoTurnNextPageEvent = viewModel.autoTurnNextPageEvent,
                         volumePageEvent = volumePageEvent,
-                        onPageChanged = { pageIdx -> viewModel.onPositionChanged(pageIdx, 0, 0) },
+                        onPositionChanged = { pageIdx, scrollOff -> viewModel.onPositionChanged(pageIdx, 0, scrollOff) },
                         onCenterTap = viewModel::toggleMenu
                     )
                     RenderKind.COMIC -> ComicReaderView(
@@ -362,6 +399,9 @@ fun ReaderScreen(
                         progressPercent = state.currentProgressPercent,
                         supportsTts = book.bookFormat.supportsTts,
                         colors = colors,
+                        prevLabel = if (renderKind == RenderKind.PDF || renderKind == RenderKind.COMIC) "上一页" else "上一章",
+                        nextLabel = if (renderKind == RenderKind.PDF || renderKind == RenderKind.COMIC) "下一页" else "下一章",
+                        typographyLabel = if (renderKind == RenderKind.PDF) "显示/排版" else "字体/主题",
                         onPrevChapter = { viewModel.jumpTo((state.currentChapterIndex - 1).coerceAtLeast(0)) },
                         onNextChapter = { viewModel.jumpTo((state.currentChapterIndex + 1).coerceAtMost(state.totalUnits - 1)) },
                         onSeekPercent = viewModel::jumpToPercent,
@@ -435,6 +475,10 @@ fun ReaderScreen(
                         onImportCustomFont = { fontPicker.launch(arrayOf("*/*")) },
                         onReadingModeChange = viewModel::setReadingMode,
                         onComicDirectionChange = viewModel::setComicDirection,
+                        onPdfViewModeChange = viewModel::setPdfViewMode,
+                        onPdfAutoCropChange = viewModel::setPdfAutoCrop,
+                        onPdfMatchThemeBgChange = viewModel::setPdfMatchThemeBg,
+                        onPdfOrientationChange = viewModel::setPdfOrientation,
                         onKeepScreenOnChange = viewModel::setKeepScreenOn,
                         onBrightnessChange = viewModel::setBrightness
                     )

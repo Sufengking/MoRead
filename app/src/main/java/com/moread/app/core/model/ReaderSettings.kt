@@ -63,6 +63,19 @@ enum class ReadingMode(val label: String) {
     SCROLL("上下滚动")
 }
 
+/** PDF 排版展示模式 */
+enum class PdfViewMode(val label: String) {
+    CONTINUOUS_SCROLL("连续滚动铺满"),
+    SINGLE_PAGE("单页翻页")
+}
+
+/** PDF 阅读方向 */
+enum class PdfOrientation(val label: String) {
+    AUTO("跟随系统"),
+    PORTRAIT("竖屏"),
+    LANDSCAPE("横屏")
+}
+
 /** 漫画阅读方向 */
 enum class ComicDirection(val label: String) {
     LEFT_TO_RIGHT("从左到右"),
@@ -108,6 +121,11 @@ data class ReaderSettings(
     val customFontPath: String? = null,
     val readingMode: ReadingMode = ReadingMode.PAGED,
     val comicDirection: ComicDirection = ComicDirection.LEFT_TO_RIGHT,
+    // PDF 专属增强设置（默认连续滚动铺满 + 自动裁白边 + 主题纸色融合）
+    val pdfViewMode: PdfViewMode = PdfViewMode.CONTINUOUS_SCROLL,
+    val pdfAutoCrop: Boolean = true,
+    val pdfMatchThemeBg: Boolean = true,
+    val pdfOrientation: PdfOrientation = PdfOrientation.AUTO,
     val keepScreenOn: Boolean = true,
     val volumeKeyPageTurn: Boolean = true,
     val useSystemBrightness: Boolean = true,
