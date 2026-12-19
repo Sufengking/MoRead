@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">墨阅</string>
+    <string name="tts_channel_name">语音朗读</string>
+    <string name="tts_channel_desc">在后台或息屏时控制电子书语音朗读播放</string>
+</resources>
