@@ -110,7 +110,7 @@ fun SettingsScreen(
                     )
                     Column {
                         Text(
-                            text = "墨阅纯净承诺 · 零网络权限",
+                            text = "Finn阅纯净承诺 · 零网络权限",
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )

@@ -58,7 +58,7 @@ class MobiBookParser : BookParser {
         val encryptionType = readUInt16(rec0, 12)
 
         if (encryptionType != 0) {
-            throw BookParseException("该 Kindle 书籍受 DRM 版权加密保护（encryption=$encryptionType），墨阅仅支持打开无 DRM 的 MOBI/AZW/AZW3 书籍。")
+            throw BookParseException("该 Kindle 书籍受 DRM 版权加密保护（encryption=$encryptionType），Finn阅 仅支持打开无 DRM 的 MOBI/AZW/AZW3 书籍。")
         }
         if (compression == 17480) {
             throw BookParseException("该文件采用 HUFF/CDIC 高压缩算法，暂不支持直接解析；建议在电脑端使用 Calibre 转换为 EPUB 后导入。")

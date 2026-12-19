@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-        墨阅 (MoRead) 刻意不申请 android.permission.INTERNET 权限：
+        Finn阅 (MoRead) 刻意不申请 android.permission.INTERNET 权限：
         100% 本地离线运行，无需登录、无广告、无数据上传。
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -43,7 +43,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- 支持从文件管理器等应用直接用"墨阅"打开电子书 -->
+            <!-- 支持从文件管理器等应用直接用"Finn阅"打开电子书 -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />

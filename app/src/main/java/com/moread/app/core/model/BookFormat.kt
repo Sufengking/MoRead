@@ -3,7 +3,7 @@ package com.moread.app.core.model
 import kotlinx.serialization.Serializable
 
 /**
- * 墨阅支持的全部电子书格式。
+ * Finn阅 支持的全部电子书格式。
  * 区分三种渲染模式：
  * - TEXT：流式文本排版（支持自由调字号、行距、主题、滚动/分页、TTS 语音朗读）
  * - PDF：原版版式渲染（PdfRenderer 高清绘制 + PDFBox 文本提取供搜索与 TTS）

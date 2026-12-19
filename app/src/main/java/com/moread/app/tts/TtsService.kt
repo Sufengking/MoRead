@@ -118,7 +118,7 @@ class TtsService : Service() {
         val nextPending = serviceActionPending(ACTION_NEXT, 3)
         val stopPending = serviceActionPending(ACTION_STOP, 4)
 
-        val title = state.bookTitle.ifBlank { "墨阅 · 语音朗读" }
+        val title = state.bookTitle.ifBlank { "Finn阅 · 语音朗读" }
         val subtitle = buildString {
             if (state.chapterTitle.isNotBlank()) append(state.chapterTitle)
             if (state.totalSentences > 0) {

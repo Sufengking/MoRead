@@ -270,7 +270,7 @@ class TtsController(private val appContext: Context) : TextToSpeech.OnInitListen
         }
     }
 
-    fun previewVoice(sampleText: String = "欢迎使用墨阅离线语音朗读，祝您阅读愉快。") {
+    fun previewVoice(sampleText: String = "欢迎使用 Finn阅 离线语音朗读，祝您阅读愉快。") {
         ensureInitialized()
         val engine = tts ?: return
         if (!_state.value.isInitialized) return

@@ -140,7 +140,7 @@ fun BookshelfScreen(
                     } else {
                         Column {
                             Text(
-                                text = "墨阅书架",
+                                text = "Finn阅书架",
                                 style = MaterialTheme.typography.headlineSmall
                             )
                             Text(

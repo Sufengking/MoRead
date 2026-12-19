@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.moread.app.core.model.ReaderThemePreset
 
-// 墨阅主色调：青黛松烟 + 宣纸米白 + 朱砂书签
+// Finn阅 主色调：青黛松烟 + 宣纸米白 + 朱砂书签
 val InkTeal = Color(0xFF1F3A3D)
 val InkTealLight = Color(0xFF335B5F)
 val VermilionAccent = Color(0xFFC65D3B)
